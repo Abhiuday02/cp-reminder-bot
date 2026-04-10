@@ -4,11 +4,11 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 try:
-    from .scraper import fetch_contests
+    from .scraper import fetch_contests, get_last_fetch_error
     from .storage import register_chat
     from .utils import format_to_ist
 except ImportError:
-    from scraper import fetch_contests
+    from scraper import fetch_contests, get_last_fetch_error
     from storage import register_chat
     from utils import format_to_ist
 
@@ -28,7 +28,14 @@ async def contests_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     data = fetch_contests()
     
     if not data:
-        await update.message.reply_text("❌ No contests found.")
+        last_error = get_last_fetch_error()
+        if last_error:
+            await update.message.reply_text(
+                "❌ Contest API is currently unreachable from your network.\n"
+                "Please try again after a few minutes."
+            )
+        else:
+            await update.message.reply_text("❌ No contests found.")
         return
 
     message = "🏆 <b>Upcoming CP Contests (IST)</b>\n\n"
