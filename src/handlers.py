@@ -1,0 +1,46 @@
+import html
+
+from telegram import Update
+from telegram.ext import ContextTypes
+
+try:
+    from .scraper import fetch_contests
+    from .storage import register_chat
+    from .utils import format_to_ist
+except ImportError:
+    from scraper import fetch_contests
+    from storage import register_chat
+    from utils import format_to_ist
+
+async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat = update.effective_chat
+    if chat:
+        register_chat(chat.id)
+
+    await update.message.reply_text(
+        "👋 Hello Abhiuday! Reminders are enabled for this chat.\n"
+        "I will send a morning digest every day at 8:00 AM IST.\n"
+        "Use /contests to see the upcoming CP contests anytime."
+    )
+
+async def contests_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("🔍 Fetching contests...")
+    data = fetch_contests()
+    
+    if not data:
+        await update.message.reply_text("❌ No contests found.")
+        return
+
+    message = "🏆 <b>Upcoming CP Contests (IST)</b>\n\n"
+    for c in data[:10]:  # Show top 10
+        name = html.escape(str(c.get("name", "Unknown contest")))
+        site = html.escape(str(c.get("site", "Unknown platform")))
+        url = html.escape(str(c.get("url", "")), quote=True)
+        start_time = c.get("start_time")
+
+        message += f"<b>{name}</b>\n"
+        message += f"📍 {site}\n"
+        message += f"⏰ {format_to_ist(start_time)}\n"
+        message += f"🔗 <a href='{url}'>Link</a>\n\n"
+
+    await update.message.reply_text(message, parse_mode='HTML', disable_web_page_preview=True)
