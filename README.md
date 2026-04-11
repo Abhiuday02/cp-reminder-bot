@@ -20,7 +20,13 @@ This bot automatically fetches contest data, formats it into a readable Telegram
 - Supports on-demand contest fetch using `/contests`
 - Sends a daily reminder at **8:00 AM IST** for contests happening that day
 - Stores subscribed chat IDs in MongoDB for persistent reminders
-- Uses Codeforces API as a fallback if the primary contest API is unreachable
+- Uses multi-source fallback when the primary API is unreachable:
+  - Codeforces
+  - CodeChef
+  - AtCoder
+  - HackerRank
+  - LeetCode
+  - GeeksforGeeks (best effort, endpoint availability may vary)
 
 ## Commands
 
@@ -86,7 +92,7 @@ python src/bot.py
 ## Notes
 
 - Keep the bot process running continuously for scheduled reminders.
-- If the primary contest API is down, fallback data is fetched from Codeforces.
+- If the primary contest API is down, fallback data is aggregated from multiple platforms.
 - Do not commit `.env` to GitHub.
 
 ## Future Improvements
