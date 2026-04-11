@@ -95,6 +95,54 @@ python src/bot.py
 - If the primary contest API is down, fallback data is aggregated from multiple platforms.
 - Do not commit `.env` to GitHub.
 
+## Deploy on Railway
+
+This project is ready for Railway as a long-running worker process.
+
+### 1. Push code to GitHub
+
+Make sure your repository contains:
+
+- `requirements.txt`
+- `railway.json`
+- source code under `src/`
+
+### 2. Create Railway project
+
+1. Go to Railway dashboard.
+2. Click `New Project`.
+3. Choose `Deploy from GitHub repo`.
+4. Select your `cp-reminder-bot` repository.
+
+### 3. Add environment variables in Railway
+
+In your Railway service, open `Variables` and add:
+
+- `TELEGRAM_TOKEN`
+- `KONTESTS_URL`
+- `MONGODB_URI`
+- `MONGODB_DB`
+
+You can copy names from `.env.example`.
+
+### 4. Deploy and verify
+
+Railway will auto-build and start using:
+
+```bash
+python src/bot.py
+```
+
+After deploy:
+
+1. Open Railway `Deployments` logs and confirm `CP Bot is live...` appears.
+2. Open Telegram and send `/start`.
+3. Send `/contests` to verify contest fetch.
+
+### 5. Important production note
+
+Run only one Railway service instance for this bot token. Multiple instances can cause Telegram polling conflict (`terminated by other getUpdates request`).
+
 ## Future Improvements
 
 - Add platform filters (Codeforces, CodeChef, LeetCode, etc.)
