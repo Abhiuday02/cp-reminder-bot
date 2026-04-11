@@ -1,7 +1,9 @@
 import html
+import logging
 
 from telegram import Update
 from telegram.ext import ContextTypes
+from pymongo.errors import PyMongoError
 
 try:
     from .scraper import fetch_contests, get_last_fetch_error
@@ -12,10 +14,20 @@ except ImportError:
     from storage import register_chat
     from utils import format_to_ist
 
+logger = logging.getLogger(__name__)
+
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat = update.effective_chat
     if chat:
-        register_chat(chat.id)
+        try:
+            register_chat(chat.id)
+        except PyMongoError:
+            logger.exception("Failed to register chat due to MongoDB error")
+            await update.message.reply_text(
+                "⚠️ I can't enable reminders right now because the database is unreachable. "
+                "Please try again shortly."
+            )
+            return
 
     await update.message.reply_text(
         "👋 Hello Abhiuday! Reminders are enabled for this chat.\n"

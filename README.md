@@ -73,6 +73,9 @@ TELEGRAM_TOKEN=your_telegram_bot_token
 KONTESTS_URL=https://kontests.net/api/v1/all
 MONGODB_URI=your_mongodb_connection_string
 MONGODB_DB=cp_reminder_bot
+MONGODB_USE_CERTIFI=true
+# Optional override when you need a custom CA file path
+# MONGODB_TLS_CA_FILE=/etc/ssl/certs/ca-certificates.crt
 ```
 
 ### 3. Run the bot
